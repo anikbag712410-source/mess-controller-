@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Role-Based Login — SMART MESS CONTROLLER</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d19017da27205198===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#000D25',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F2342',
+        'light-on-primary-container': '#D7E3FF',
+        'light-secondary': '#006D30',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C5FFCA',
+        'light-on-secondary-container': '#003916',
+        'light-tertiary': '#354768',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#ECF0FF',
+        'light-on-tertiary-container': '#061B3A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FB',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F7F9FB',
+        'light-surface-dim': '#D8DADC',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F6',
+        'light-surface-container': '#ECEEF0',
+        'light-surface-container-high': '#E6E8EA',
+        'light-surface-container-highest': '#E0E3E5',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#E1E2EB',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#75777F',
+        'light-outline-variant': '#C5C6CF',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F3',
+        'light-inverse-primary': '#B4C7EE',
+        'dark-primary': '#B4C7EE',
+        'dark-on-primary': '#1E3050',
+        'dark-primary-container': '#0F2342',
+        'dark-on-primary-container': '#D7E3FF',
+        'dark-secondary': '#79DB8D',
+        'dark-on-secondary': '#003916',
+        'dark-secondary-container': '#005323',
+        'dark-on-secondary-container': '#C5FFCA',
+        'dark-tertiary': '#99ACD2',
+        'dark-on-tertiary': '#061B3A',
+        'dark-tertiary-container': '#1E3050',
+        'dark-on-tertiary-container': '#D7E3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E5',
+        'dark-surface': '#101415',
+        'dark-surface-dim': '#101415',
+        'dark-surface-bright': '#363A3B',
+        'dark-surface-container-lowest': '#0B0F10',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2C',
+        'dark-surface-container-highest': '#323537',
+        'dark-on-surface': '#E0E3E5',
+        'dark-surface-variant': '#44474E',
+        'dark-on-surface-variant': '#C5C6CF',
+        'dark-outline': '#8E9098',
+        'dark-outline-variant': '#44474E',
+        'dark-inverse-surface': '#E0E3E5',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#4D5F81',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Jost"', 'sans-serif'],
+        'headline': ['"Jost"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg-mobile': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Jost:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .card-3d {
+      box-shadow: 0 12px 28px -6px rgba(15, 35, 66, 0.16), 0 4px 10px -2px rgba(15, 35, 66, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .header-3d {
+      box-shadow: 0 10px 24px -4px rgba(0, 13, 37, 0.28), inset 0 -2px 0 rgba(255, 255, 255, 0.12);
+    }
+    .icon-3d {
+      box-shadow: 0 6px 14px rgba(0, 109, 48, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(0, 33, 10, 0.35);
+    }
+    .btn-3d-navy {
+      box-shadow: 0 5px 0 #000D25, 0 10px 20px -4px rgba(15, 35, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-3d-navy:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #000D25, 0 4px 10px -2px rgba(15, 35, 66, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+
+    <!-- Institutional Dark Navy-to-Green Gradient Header -->
+    <header class="bg-gradient-to-br from-light-primary via-light-primary-container to-light-secondary header-3d text-light-on-primary px-gutter-lg pt-gutter-xl pb-gutter-xl rounded-b-lg">
+      <div class="flex items-center justify-between gap-gutter-sm mb-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-11 h-11 rounded-md bg-gradient-to-br from-light-secondary to-light-on-secondary-container icon-3d flex items-center justify-center text-light-on-secondary shrink-0">
+            <span class="material-symbols-outlined text-headline-lg-mobile" aria-hidden="true">restaurant</span>
+          </div>
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-container uppercase tracking-wider">BCKV Burdwan</p>
+            <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-primary">SMART MESS CONTROLLER</h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live IST Server Time Pill -->
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary-container border border-light-tertiary">
+        <span class="material-symbols-outlined text-body-md text-light-secondary-container" aria-hidden="true">schedule</span>
+        <span id="ist-clock" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-primary">13 Dec 2026 • 08:49:17 PM IST</span>
+      </div>
+    </header>
+
+    <!-- Main Auth Container -->
+    <main class="flex-1 px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Role Selector Tabs -->
+      <section aria-label="Select login role" class="flex flex-col gap-gutter-sm">
+        <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Select Portal Role</p>
+        <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container border border-light-outline-variant" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-role="student" onclick="switchRole(&#39;student&#39;)" class="role-tab py-gutter-sm px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm text-center transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Student</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role="manager" onclick="switchRole(&#39;manager&#39;)" class="role-tab py-gutter-sm px-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-sm text-center transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Mess Manager</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role="secretary" onclick="switchRole(&#39;secretary&#39;)" class="role-tab py-gutter-sm px-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-sm text-center transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Secretary</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Login Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-gradient-to-b from-light-surface-container-lowest to-light-surface-container-low card-3d border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h2 id="role-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary">Student Login</h2>
+            <p id="role-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Toggle Lunch &amp; Dinner meals and track your fines.</p>
+          </div>
+          <span id="role-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">HOSTEL PORTAL</span>
+          </span>
+        </header>
+
+        <form onsubmit="handleLogin(event)" class="flex flex-col gap-gutter-md">
+          <!-- ID Input -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span id="id-label" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Student ID</span>
+            <input id="id-input" type="text" required value="BCKV-AG-23041" placeholder="BCKV-AG-23041" aria-describedby="id-hint" class="w-full px-gutter-md py-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none">
+            <span id="id-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Issued by BCKV Burdwan Hostel Office</span>
+          </label>
+
+          <!-- Password Input -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-title-md">lock</span>
+              <input id="password-input" type="password" required value="••••••••••" placeholder="Enter password" autocomplete="current-password" class="w-full pl-10 pr-10 py-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none">
+              <button type="button" onclick="togglePassword()" aria-label="Toggle password visibility" class="absolute right-3 text-light-on-surface-variant hover:text-light-primary">
+                <span id="eye-icon" class="material-symbols-outlined text-title-md">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded border-light-outline-variant text-light-secondary focus:ring-light-secondary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Keep me signed in</span>
+            </label>
+            <button type="button" onclick="showNotice(&#39;Contact BCKV Hostel Office or Mess Secretary to reset credentials.&#39;)" class="font-label text-label-sm text-light-primary hover:underline">
+              <span data-design-text-token="label-sm">Forgot Password?</span>
+            </button>
+          </div>
+
+          <!-- Primary CTA -->
+          <button id="login-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-gradient-to-b from-light-primary-container to-light-primary btn-3d-navy text-light-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span id="login-btn-label" data-design-text-token="label-lg">Sign In as Student</span>
+          </button>
+        </form>
+      </article>
+
+      <!-- Institutional Rules & Cutoff Summary -->
+      <section class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-secondary text-title-md" aria-hidden="true">verified_user</span>
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Server-Verified IST Cutoffs</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="bg-light-surface-container-lowest rounded p-gutter-sm border border-light-outline-variant">
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Lunch Cutoff</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">Prev Day 10:30 PM</p>
+          </div>
+          <div class="bg-light-surface-container-lowest rounded p-gutter-sm border border-light-outline-variant">
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Dinner Cutoff</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">Same Day 04:00 PM</p>
+          </div>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+          Deadlines are enforced server-side in IST. Monthly rotation: 2 Boys &amp; 2 Girls Mess Managers appointed by the Secretary.
+        </p>
+      </section>
+
+      <!-- Feedback Toast -->
+      <div id="auth-toast" hidden role="status" class="bg-light-primary-container text-light-on-primary px-gutter-md py-gutter-sm rounded-md flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-secondary-container text-title-md" aria-hidden="true">info</span>
+        <span id="auth-toast-msg" data-design-text-token="body-sm" class="font-body text-body-sm"></span>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const ROLE_CONFIG = {
+      student: {
+        title: 'Student Login',
+        subtitle: 'Toggle Lunch & Dinner meals and track your fines.',
+        badge: 'HOSTEL PORTAL',
+        idLabel: 'Student ID',
+        idPlaceholder: 'BCKV-AG-23041',
+        idValue: 'BCKV-AG-23041',
+        idHint: 'Issued by BCKV Burdwan Hostel Office',
+        btnLabel: 'Sign In as Student'
+      },
+      manager: {
+        title: 'Mess Manager Login',
+        subtitle: 'Active Dec 2026 rotation (2 Boys, 2 Girls).',
+        badge: 'MONTHLY ROTATION',
+        idLabel: 'Manager ID',
+        idPlaceholder: 'MGR-B1-DEC26',
+        idValue: 'MGR-B1-DEC26',
+        idHint: 'Auto-expires on 31 Dec 2026 at 11:59 PM IST',
+        btnLabel: 'Sign In as Mess Manager'
+      },
+      secretary: {
+        title: 'Mess Secretary Login',
+        subtitle: 'Full authority over approvals, rotation, and rules.',
+        badge: 'ADMIN AUTHORITY',
+        idLabel: 'Secretary ID',
+        idPlaceholder: 'SEC-BCKV-01',
+        idValue: 'SEC-BCKV-01',
+        idHint: 'Requires institutional Secretary credentials',
+        btnLabel: 'Sign In as Mess Secretary'
+      }
+    };
+
+    function switchRole(role) {
+      const cfg = ROLE_CONFIG[role];
+      document.querySelectorAll('.role-tab').forEach(btn => {
+        const active = btn.dataset.role === role;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = active
+          ? 'role-tab py-gutter-sm px-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm text-center transition-colors duration-state-change ease-state-change'
+          : 'role-tab py-gutter-sm px-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-sm text-center transition-colors duration-state-change ease-state-change';
+      });
+      document.getElementById('role-title').textContent = cfg.title;
+      document.getElementById('role-subtitle').textContent = cfg.subtitle;
+      document.getElementById('role-badge').querySelector('span').textContent = cfg.badge;
+      document.getElementById('id-label').textContent = cfg.idLabel;
+      const input = document.getElementById('id-input');
+      input.placeholder = cfg.idPlaceholder;
+      input.value = cfg.idValue;
+      document.getElementById('id-hint').textContent = cfg.idHint;
+      document.getElementById('login-btn-label').textContent = cfg.btnLabel;
+    }
+
+    function togglePassword() {
+      const pw = document.getElementById('password-input');
+      const eye = document.getElementById('eye-icon');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        eye.textContent = 'visibility_off';
+      } else {
+        pw.type = 'password';
+        eye.textContent = 'visibility';
+      }
+    }
+
+    function showNotice(msg) {
+      const toast = document.getElementById('auth-toast');
+      document.getElementById('auth-toast-msg').textContent = msg;
+      toast.hidden = false;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('id-input').value.trim();
+      showNotice('Authenticated ' + id + ' via Firebase Auth (IST verified).');
+    }
+
+    // Live IST clock simulation
+    let sec = 17;
+    setInterval(() => {
+      sec = (sec + 1) % 60;
+      const ss = String(sec).padStart(2, '0');
+      document.getElementById('ist-clock').textContent = '13 Dec 2026 • 08:49:' + ss + ' PM IST';
+    }, 1000);
+  </script>
+
+
+</body></html>

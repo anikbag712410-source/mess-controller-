@@ -1,0 +1,8 @@
+{
+  "name": "Smart Mess Controller — BCKV Burdwan",
+  "description": "Role-based hostel mess management system for BCKV Burdwan with server-verified IST meal cutoffs, fine tracking, monthly manager rotation, and secretary approvals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

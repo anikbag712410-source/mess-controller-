@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Firebase Auth UID to portal role mapping (no PII stored).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portalId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["student", "manager", "secretary"] },
+        "hostel": { "type": "string", "enum": ["Hostel 1", "Hostel 2", "Ladies Hostel", "Mess Secretary Office"] },
+        "room": { "type": "string", "maxLength": 32 },
+        "department": { "type": "string", "maxLength": 80 },
+        "wing": { "type": "string", "enum": ["Boys", "Girls"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "portalId", "name", "role", "hostel", "active", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record containing user email and FCM device token.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Hostel student profile and billing status.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hostel": { "type": "string", "enum": ["Hostel 1", "Hostel 2", "Ladies Hostel"] },
+        "room": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "paidDuesTotal": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "name", "hostel", "room", "department", "gender", "paidDuesTotal", "active", "updatedAt"]
+    },
+    "ManagerAccount": {
+      "title": "ManagerAccount",
+      "description": "Active or historical Mess Manager account record.",
+      "type": "object",
+      "properties": {
+        "managerId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "studentRefId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "hostel": { "type": "string", "enum": ["Hostel 1", "Hostel 2", "Ladies Hostel"] },
+        "monthKey": { "type": "string", "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])$" },
+        "active": { "type": "boolean" },
+        "expiresAtLabel": { "type": "string", "maxLength": 48 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["managerId", "studentRefId", "name", "gender", "hostel", "monthKey", "active", "expiresAtLabel", "updatedAt"]
+    },
+    "SecretaryRecord": {
+      "title": "SecretaryRecord",
+      "description": "Mess Secretary administrative profile.",
+      "type": "object",
+      "properties": {
+        "secretaryId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "office": { "type": "string", "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["secretaryId", "uid", "name", "office", "active", "updatedAt"]
+    },
+    "MealRecord": {
+      "title": "MealRecord",
+      "description": "Daily Lunch and Dinner ON/OFF record validated against IST deadlines.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 5, "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hostel": { "type": "string", "enum": ["Hostel 1", "Hostel 2", "Ladies Hostel"] },
+        "date": { "type": "string", "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+        "dateInt": { "type": "integer" },
+        "lunch": { "type": "boolean" },
+        "dinner": { "type": "boolean" },
+        "secretaryOverride": { "type": "boolean" },
+        "overrideReason": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "studentId", "studentName", "hostel", "date", "dateInt", "lunch", "dinner", "secretaryOverride", "createdAt", "updatedAt"]
+    },
+    "FineRecord": {
+      "title": "FineRecord",
+      "description": "Permanent fine record submitted by a manager and reviewed by the Secretary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hostel": { "type": "string", "enum": ["Hostel 1", "Hostel 2", "Ladies Hostel"] },
+        "category": { "type": "string", "enum": ["Late meal cancellation", "Food wastage", "Mess rule violations", "Other violations"] },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "amount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dateLabel": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "managerId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedByName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "approvalStatus": { "type": "string", "enum": ["pending_approval", "approved", "rejected", "waived"] },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Paid", "Partially Paid", "Waived"] },
+        "reviewedBy": { "type": "string", "maxLength": 100 },
+        "reviewNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "studentId", "studentName", "hostel", "category", "reason", "amount", "paidAmount", "dateLabel", "managerId", "reportedByUid", "reportedByName", "approvalStatus", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "FinePayment": {
+      "title": "FinePayment",
+      "description": "Immutable transaction record for partial or full fine settlement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fineId": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "amount": { "type": "number" },
+        "paymentRef": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "method": { "type": "string", "enum": ["UPI", "Hostel Challan", "Cash"] },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fineId", "studentUid", "studentId", "studentName", "amount", "paymentRef", "method", "recordedByUid", "createdAt"]
+    },
+    "ManagerRotationSlot": {
+      "title": "ManagerRotationSlot",
+      "description": "Monthly four-manager rotation (2 male, 2 female) preserving historical records.",
+      "type": "object",
+      "properties": {
+        "rotationId": { "type": "string", "minLength": 5, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotId": { "type": "string", "enum": ["ROT-B1", "ROT-B2", "ROT-G1", "ROT-G2"] },
+        "monthKey": { "type": "string", "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])$" },
+        "monthLabel": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "wing": { "type": "string", "enum": ["Boys", "Girls"] },
+        "hostel": { "type": "string", "enum": ["Hostel 1", "Hostel 2", "Ladies Hostel"] },
+        "managerId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "managerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "studentRefId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "startDate": { "type": "string", "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+        "endDate": { "type": "string", "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+        "expiresAtLabel": { "type": "string", "minLength": 5, "maxLength": 48 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rotationId", "slotId", "monthKey", "monthLabel", "gender", "wing", "hostel", "managerId", "managerName", "studentRefId", "startDate", "endDate", "expiresAtLabel", "active", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official hostel mess announcements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "dateLabel": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "priority": { "type": "string", "enum": ["normal", "urgent"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "dateLabel", "body", "authorName", "authorUid", "priority", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Real-time FCM and in-app notification records.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 320 },
+        "category": { "type": "string", "enum": ["meal", "fine", "rotation", "announcement"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "title", "body", "category", "read", "createdAt"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "IST cutoff hours, fine rates, and mess tariff settings.",
+      "type": "object",
+      "properties": {
+        "lunchCutoffHour": { "type": "integer" },
+        "lunchCutoffMinute": { "type": "integer" },
+        "dinnerCutoffHour": { "type": "integer" },
+        "dinnerCutoffMinute": { "type": "integer" },
+        "wastageFineDefault": { "type": "number" },
+        "monthlyMessBaseFee": { "type": "number" },
+        "perMealRate": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lunchCutoffHour", "lunchCutoffMinute", "dinnerCutoffHour", "dinnerCutoffMinute", "wastageFineDefault", "monthlyMessBaseFee", "perMealRate", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and override audit log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "actorRole": { "type": "string", "enum": ["student", "manager", "secretary"] },
+        "details": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "targetCollection", "targetId", "actorUid", "actorName", "actorRole", "details", "createdAt"]
+    },
+    "DailyMenu": {
+      "title": "DailyMenu",
+      "description": "Daily mess Lunch and Dinner menu.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" },
+        "lunchMenu": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "dinnerMenu": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "updatedBy": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "lunchMenu", "dinnerMenu", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Auth UID to role mapping." },
+    "/users/{uid}/private/info": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Isolated PII email & FCM token." },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/StudentRecord" }, "description": "Student roster records." },
+    "/managers/{managerId}": { "schema": { "$ref": "#/entities/ManagerAccount" }, "description": "Mess Manager records." },
+    "/secretary/{secretaryId}": { "schema": { "$ref": "#/entities/SecretaryRecord" }, "description": "Mess Secretary profile." },
+    "/meal_records/{recordId}": { "schema": { "$ref": "#/entities/MealRecord" }, "description": "IST-validated daily meal records." },
+    "/fine_records/{fineId}": { "schema": { "$ref": "#/entities/FineRecord" }, "description": "Permanent fine records." },
+    "/fine_payments/{paymentId}": { "schema": { "$ref": "#/entities/FinePayment" }, "description": "Immutable fine payment transactions." },
+    "/manager_rotation/{rotationId}": { "schema": { "$ref": "#/entities/ManagerRotationSlot" }, "description": "Monthly 4-manager rotation records." },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Official mess announcements." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Real-time notifications." },
+    "/system_settings/{settingId}": { "schema": { "$ref": "#/entities/SystemSettings" }, "description": "System IST cutoff & billing settings." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable audit logs." },
+    "/menus/{dateStr}": { "schema": { "$ref": "#/entities/DailyMenu" }, "description": "Daily Lunch & Dinner menus." }
+  }
+}

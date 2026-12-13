@@ -1,0 +1,568 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 160 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isBootstrapSecretary() {
+      return isVerifiedUser() && request.auth.token.email == 'anikbag712410@gmail.com';
+    }
+
+    function isSecretary() {
+      return isBootstrapSecretary() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'secretary' &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+      );
+    }
+
+    function isManager() {
+      return isVerifiedUser() && (
+        isSecretary() || (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager' &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+        )
+      );
+    }
+
+    // 3. Server-Side IST Deadline Verification Primitives (UTC + 5h30m = 330m)
+    function istNow() {
+      return request.time + duration.value(330, 'm');
+    }
+
+    function istTomorrow() {
+      return istNow() + duration.value(24, 'h');
+    }
+
+    function tsToDateInt(ts) {
+      return ts.year() * 10000 + ts.month() * 100 + ts.day();
+    }
+
+    function istTodayInt() {
+      return tsToDateInt(istNow());
+    }
+
+    function istTomorrowInt() {
+      return tsToDateInt(istTomorrow());
+    }
+
+    function isBeforeLunchCutoff(dateInt) {
+      return dateInt > istTomorrowInt() || (
+        dateInt == istTomorrowInt() &&
+        (istNow().hours() < 22 || (istNow().hours() == 22 && istNow().minutes() < 30))
+      );
+    }
+
+    function isBeforeDinnerCutoff(dateInt) {
+      return dateInt > istTodayInt() || (
+        dateInt == istTodayInt() &&
+        istNow().hours() < 16
+      );
+    }
+
+    // 4. Entity Validation Blueprints
+    function isValidHostel(h) {
+      return h in ['Hostel 1', 'Hostel 2', 'Ladies Hostel'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'portalId', 'name', 'role', 'hostel', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'portalId', 'name', 'role', 'hostel', 'room', 'department', 'wing', 'active', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.portalId is string && data.portalId.size() >= 3 && data.portalId.size() <= 32 && data.portalId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.role in ['student', 'manager', 'secretary'] &&
+        data.hostel in ['Hostel 1', 'Hostel 2', 'Ladies Hostel', 'Mess Secretary Office'] &&
+        (!('room' in data) || (data.room is string && data.room.size() <= 32)) &&
+        (!('department' in data) || (data.department is string && data.department.size() <= 80)) &&
+        (!('wing' in data) || (data.wing in ['Boys', 'Girls'])) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'fcmToken', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        (!('email' in data) || (data.email is string && data.email.size() >= 3 && data.email.size() <= 160)) &&
+        (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 512)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudentRecord(data) {
+      return data.keys().hasAll(['studentId', 'name', 'hostel', 'room', 'department', 'gender', 'paidDuesTotal', 'active', 'updatedAt']) &&
+        data.keys().hasOnly(['studentId', 'uid', 'name', 'hostel', 'room', 'department', 'gender', 'paidDuesTotal', 'active', 'updatedAt']) &&
+        data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 32 && data.studentId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        (!('uid' in data) || (data.uid is string && data.uid.size() <= 128)) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        isValidHostel(data.hostel) &&
+        data.room is string && data.room.size() >= 1 && data.room.size() <= 32 &&
+        data.department is string && data.department.size() >= 2 && data.department.size() <= 80 &&
+        data.gender in ['male', 'female'] &&
+        data.paidDuesTotal is number && data.paidDuesTotal >= 0 && data.paidDuesTotal <= 100000 &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidManagerAccount(data) {
+      return data.keys().hasAll(['managerId', 'studentRefId', 'name', 'gender', 'hostel', 'monthKey', 'active', 'expiresAtLabel', 'updatedAt']) &&
+        data.keys().hasOnly(['managerId', 'uid', 'studentRefId', 'name', 'gender', 'hostel', 'monthKey', 'active', 'expiresAtLabel', 'updatedAt']) &&
+        data.managerId is string && data.managerId.size() >= 3 && data.managerId.size() <= 32 && data.managerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        (!('uid' in data) || (data.uid is string && data.uid.size() <= 128)) &&
+        data.studentRefId is string && data.studentRefId.size() >= 3 && data.studentRefId.size() <= 32 && data.studentRefId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.gender in ['male', 'female'] &&
+        isValidHostel(data.hostel) &&
+        data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])$') &&
+        data.active is bool &&
+        data.expiresAtLabel is string && data.expiresAtLabel.size() <= 48 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSecretaryRecord(data) {
+      return data.keys().hasAll(['secretaryId', 'uid', 'name', 'office', 'active', 'updatedAt']) &&
+        data.keys().hasOnly(['secretaryId', 'uid', 'name', 'office', 'active', 'updatedAt']) &&
+        data.secretaryId is string && data.secretaryId.size() >= 3 && data.secretaryId.size() <= 32 && data.secretaryId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidId(data.uid) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.office is string && data.office.size() >= 2 && data.office.size() <= 80 &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMealRecord(data) {
+      return data.keys().hasAll(['id', 'studentUid', 'studentId', 'studentName', 'hostel', 'date', 'dateInt', 'lunch', 'dinner', 'secretaryOverride', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'studentUid', 'studentId', 'studentName', 'hostel', 'date', 'dateInt', 'lunch', 'dinner', 'secretaryOverride', 'overrideReason', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.studentUid) &&
+        data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 32 && data.studentId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 80 &&
+        isValidHostel(data.hostel) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+        data.dateInt is int && data.dateInt >= 20250101 && data.dateInt <= 20991231 &&
+        data.lunch is bool &&
+        data.dinner is bool &&
+        data.secretaryOverride is bool &&
+        (!('overrideReason' in data) || (data.overrideReason is string && data.overrideReason.size() <= 200)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFineRecord(data) {
+      return data.keys().hasAll(['id', 'studentUid', 'studentId', 'studentName', 'hostel', 'category', 'reason', 'amount', 'paidAmount', 'dateLabel', 'managerId', 'reportedByUid', 'reportedByName', 'approvalStatus', 'paymentStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'studentUid', 'studentId', 'studentName', 'hostel', 'category', 'reason', 'amount', 'paidAmount', 'dateLabel', 'managerId', 'reportedByUid', 'reportedByName', 'approvalStatus', 'paymentStatus', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.studentUid) &&
+        data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 32 && data.studentId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 80 &&
+        isValidHostel(data.hostel) &&
+        data.category in ['Late meal cancellation', 'Food wastage', 'Mess rule violations', 'Other violations'] &&
+        data.reason is string && data.reason.size() >= 5 && data.reason.size() <= 400 &&
+        data.amount is number && data.amount >= 10 && data.amount <= 5000 &&
+        data.paidAmount is number && data.paidAmount >= 0 && data.paidAmount <= data.amount &&
+        data.dateLabel is string && data.dateLabel.size() >= 3 && data.dateLabel.size() <= 32 &&
+        data.managerId is string && data.managerId.size() >= 3 && data.managerId.size() <= 32 && data.managerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidId(data.reportedByUid) &&
+        data.reportedByName is string && data.reportedByName.size() >= 2 && data.reportedByName.size() <= 100 &&
+        data.approvalStatus in ['pending_approval', 'approved', 'rejected', 'waived'] &&
+        data.paymentStatus in ['Pending', 'Paid', 'Partially Paid', 'Waived'] &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 100)) &&
+        (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 240)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFinePayment(data) {
+      return data.keys().hasAll(['id', 'fineId', 'studentUid', 'studentId', 'studentName', 'amount', 'paymentRef', 'method', 'recordedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'fineId', 'studentUid', 'studentId', 'studentName', 'amount', 'paymentRef', 'method', 'recordedByUid', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.fineId) &&
+        isValidId(data.studentUid) &&
+        data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 32 && data.studentId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 80 &&
+        data.amount is number && data.amount >= 1 && data.amount <= 5000 &&
+        data.paymentRef is string && data.paymentRef.size() >= 3 && data.paymentRef.size() <= 64 &&
+        data.method in ['UPI', 'Hostel Challan', 'Cash'] &&
+        isValidId(data.recordedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidRotationSlot(data) {
+      return data.keys().hasAll(['rotationId', 'slotId', 'monthKey', 'monthLabel', 'gender', 'wing', 'hostel', 'managerId', 'managerName', 'studentRefId', 'startDate', 'endDate', 'expiresAtLabel', 'active', 'updatedAt']) &&
+        data.keys().hasOnly(['rotationId', 'slotId', 'monthKey', 'monthLabel', 'gender', 'wing', 'hostel', 'managerId', 'managerName', 'studentRefId', 'startDate', 'endDate', 'expiresAtLabel', 'active', 'updatedAt']) &&
+        isValidId(data.rotationId) &&
+        data.slotId in ['ROT-B1', 'ROT-B2', 'ROT-G1', 'ROT-G2'] &&
+        data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])$') &&
+        data.monthLabel is string && data.monthLabel.size() >= 3 && data.monthLabel.size() <= 24 &&
+        data.gender in ['male', 'female'] &&
+        data.wing in ['Boys', 'Girls'] &&
+        isValidHostel(data.hostel) &&
+        data.managerId is string && data.managerId.size() >= 3 && data.managerId.size() <= 32 && data.managerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.managerName is string && data.managerName.size() >= 2 && data.managerName.size() <= 80 &&
+        data.studentRefId is string && data.studentRefId.size() >= 3 && data.studentRefId.size() <= 32 && data.studentRefId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.startDate is string && data.startDate.size() == 10 &&
+        data.endDate is string && data.endDate.size() == 10 &&
+        data.expiresAtLabel is string && data.expiresAtLabel.size() >= 5 && data.expiresAtLabel.size() <= 48 &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['id', 'title', 'dateLabel', 'body', 'authorName', 'authorUid', 'priority', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'title', 'dateLabel', 'body', 'authorName', 'authorUid', 'priority', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.dateLabel is string && data.dateLabel.size() >= 2 && data.dateLabel.size() <= 24 &&
+        data.body is string && data.body.size() >= 5 && data.body.size() <= 600 &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+        isValidId(data.authorUid) &&
+        data.priority in ['normal', 'urgent'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'recipientUid', 'title', 'body', 'category', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'recipientUid', 'title', 'body', 'category', 'read', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.recipientUid) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 320 &&
+        data.category in ['meal', 'fine', 'rotation', 'announcement'] &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSystemSettings(data) {
+      return data.keys().hasAll(['lunchCutoffHour', 'lunchCutoffMinute', 'dinnerCutoffHour', 'dinnerCutoffMinute', 'wastageFineDefault', 'monthlyMessBaseFee', 'perMealRate', 'updatedAt']) &&
+        data.keys().hasOnly(['lunchCutoffHour', 'lunchCutoffMinute', 'dinnerCutoffHour', 'dinnerCutoffMinute', 'wastageFineDefault', 'monthlyMessBaseFee', 'perMealRate', 'updatedAt']) &&
+        data.lunchCutoffHour is int && data.lunchCutoffHour >= 0 && data.lunchCutoffHour <= 23 &&
+        data.lunchCutoffMinute is int && data.lunchCutoffMinute >= 0 && data.lunchCutoffMinute <= 59 &&
+        data.dinnerCutoffHour is int && data.dinnerCutoffHour >= 0 && data.dinnerCutoffHour <= 23 &&
+        data.dinnerCutoffMinute is int && data.dinnerCutoffMinute >= 0 && data.dinnerCutoffMinute <= 59 &&
+        data.wastageFineDefault is number && data.wastageFineDefault >= 10 && data.wastageFineDefault <= 2000 &&
+        data.monthlyMessBaseFee is number && data.monthlyMessBaseFee >= 500 && data.monthlyMessBaseFee <= 10000 &&
+        data.perMealRate is number && data.perMealRate >= 20 && data.perMealRate <= 500 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'action', 'targetCollection', 'targetId', 'actorUid', 'actorName', 'actorRole', 'details', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'action', 'targetCollection', 'targetId', 'actorUid', 'actorName', 'actorRole', 'details', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+        data.targetCollection is string && data.targetCollection.size() >= 2 && data.targetCollection.size() <= 64 &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 160 &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 2 && data.actorName.size() <= 80 &&
+        data.actorRole in ['student', 'manager', 'secretary'] &&
+        data.details is string && data.details.size() >= 2 && data.details.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDailyMenu(data) {
+      return data.keys().hasAll(['date', 'lunchMenu', 'dinnerMenu', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'lunchMenu', 'dinnerMenu', 'updatedBy', 'updatedAt']) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+        data.lunchMenu is string && data.lunchMenu.size() >= 3 && data.lunchMenu.size() <= 240 &&
+        data.dinnerMenu is string && data.dinnerMenu.size() >= 3 && data.dinnerMenu.size() <= 240 &&
+        data.updatedBy is string && data.updatedBy.size() >= 2 && data.updatedBy.size() <= 80 &&
+        data.updatedAt is timestamp;
+    }
+
+    // 5. Collection Match Blocks
+    match /test/{docId} {
+      allow get: if isValidId(docId) && isVerifiedUser();
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isManager() || isSecretary());
+      allow list: if isManager() || isSecretary();
+      allow create: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isBootstrapSecretary() || (incoming().role == 'student' && incoming().active == true));
+      allow update: if isValidId(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSecretary() || (
+            isOwner(uid) &&
+            incoming().role == existing().role &&
+            incoming().active == existing().active &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'hostel', 'room', 'department', 'portalId', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+
+      match /private/info {
+        allow get: if isValidId(uid) && (isOwner(uid) || isSecretary());
+        allow create: if isValidId(uid) &&
+          isOwner(uid) &&
+          isValidUserPrivateInfo(incoming()) &&
+          incoming().uid == uid &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(uid) &&
+          isOwner(uid) &&
+          isValidUserPrivateInfo(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (
+        (resource != null && isOwner(existing().uid)) || isManager() || isSecretary()
+      );
+      allow list: if isVerifiedUser() && (
+        existing().uid == request.auth.uid || isManager() || isSecretary()
+      );
+      allow create, update: if isValidId(studentId) &&
+        isSecretary() &&
+        isValidStudentRecord(incoming()) &&
+        incoming().studentId == studentId &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /managers/{managerId} {
+      allow get: if isValidId(managerId) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create, update: if isValidId(managerId) &&
+        isSecretary() &&
+        isValidManagerAccount(incoming()) &&
+        incoming().managerId == managerId &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /secretary/{secretaryId} {
+      allow get: if isValidId(secretaryId) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create, update: if isValidId(secretaryId) &&
+        isSecretary() &&
+        isValidSecretaryRecord(incoming()) &&
+        incoming().secretaryId == secretaryId &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /meal_records/{recordId} {
+      allow get: if isValidId(recordId) && (
+        (resource == null && isVerifiedUser()) ||
+        (resource != null && (isOwner(existing().studentUid) || isManager() || isSecretary()))
+      );
+      allow list: if isVerifiedUser() && (
+        existing().studentUid == request.auth.uid || isManager() || isSecretary()
+      );
+      allow create: if isValidId(recordId) &&
+        isVerifiedUser() &&
+        isValidMealRecord(incoming()) &&
+        incoming().id == recordId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isSecretary() || (
+            incoming().studentUid == request.auth.uid &&
+            recordId == incoming().studentUid + '_' + incoming().date &&
+            incoming().dateInt >= istTodayInt() &&
+            incoming().secretaryOverride == false &&
+            (incoming().lunch == true || isBeforeLunchCutoff(incoming().dateInt)) &&
+            (incoming().dinner == true || isBeforeDinnerCutoff(incoming().dateInt))
+          )
+        );
+      allow update: if isValidId(recordId) &&
+        isVerifiedUser() &&
+        isValidMealRecord(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().studentUid == existing().studentUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().date == existing().date &&
+        incoming().dateInt == existing().dateInt &&
+        incoming().updatedAt == request.time && (
+          isSecretary() || (
+            isOwner(existing().studentUid) &&
+            incoming().secretaryOverride == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['lunch', 'dinner', 'updatedAt']) &&
+            (incoming().lunch == existing().lunch || isBeforeLunchCutoff(existing().dateInt)) &&
+            (incoming().dinner == existing().dinner || isBeforeDinnerCutoff(existing().dateInt))
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /fine_records/{fineId} {
+      allow get: if isValidId(fineId) && (
+        (resource == null && isVerifiedUser()) ||
+        (resource != null && (isOwner(existing().studentUid) || isManager() || isSecretary()))
+      );
+      allow list: if isVerifiedUser() && (
+        existing().studentUid == request.auth.uid || isManager() || isSecretary()
+      );
+      allow create: if isValidId(fineId) &&
+        isValidFineRecord(incoming()) &&
+        incoming().id == fineId &&
+        incoming().reportedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isSecretary() || (
+            isManager() &&
+            incoming().studentUid != request.auth.uid &&
+            incoming().approvalStatus == 'pending_approval' &&
+            incoming().paymentStatus == 'Pending' &&
+            incoming().paidAmount == 0
+          )
+        );
+      allow update: if isValidId(fineId) &&
+        isSecretary() &&
+        isValidFineRecord(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().studentUid == existing().studentUid &&
+        incoming().reportedByUid == existing().reportedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /fine_payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (
+        (resource == null && isVerifiedUser()) ||
+        (resource != null && (isOwner(existing().studentUid) || isManager() || isSecretary()))
+      );
+      allow list: if isVerifiedUser() && (
+        existing().studentUid == request.auth.uid || isManager() || isSecretary()
+      );
+      allow create: if isValidId(paymentId) &&
+        isVerifiedUser() &&
+        isValidFinePayment(incoming()) &&
+        incoming().id == paymentId &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/fine_records/$(incoming().fineId)) && (
+          isSecretary() || (
+            isOwner(incoming().studentUid) &&
+            incoming().recordedByUid == request.auth.uid &&
+            get(/databases/$(database)/documents/fine_records/$(incoming().fineId)).data.studentUid == request.auth.uid &&
+            get(/databases/$(database)/documents/fine_records/$(incoming().fineId)).data.approvalStatus == 'approved'
+          )
+        );
+      allow update, delete: if false;
+    }
+
+    match /manager_rotation/{rotationId} {
+      allow get: if isValidId(rotationId) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create, update: if isValidId(rotationId) &&
+        isSecretary() &&
+        isValidRotationSlot(incoming()) &&
+        incoming().rotationId == rotationId &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create: if isValidId(announcementId) &&
+        (isSecretary() || isManager()) &&
+        isValidAnnouncement(incoming()) &&
+        incoming().id == announcementId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(announcementId) &&
+        isSecretary() &&
+        isValidAnnouncement(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(announcementId) && isSecretary();
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isOwner(existing().recipientUid) || isSecretary());
+      allow list: if isVerifiedUser() && (existing().recipientUid == request.auth.uid || isSecretary());
+      allow create: if isValidId(notificationId) &&
+        isVerifiedUser() &&
+        isValidNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().createdAt == request.time &&
+        (incoming().recipientUid == request.auth.uid || isManager() || isSecretary());
+      allow update: if isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().recipientUid == existing().recipientUid &&
+        incoming().createdAt == existing().createdAt && (
+          isSecretary() || (
+            isOwner(existing().recipientUid) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+          )
+        );
+      allow delete: if isValidId(notificationId) && (isOwner(existing().recipientUid) || isSecretary());
+    }
+
+    match /system_settings/{settingId} {
+      allow get: if isValidId(settingId) && isVerifiedUser();
+      allow create, update: if isValidId(settingId) &&
+        isSecretary() &&
+        isValidSystemSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && (isSecretary() || (isManager() && existing().actorUid == request.auth.uid));
+      allow list: if isVerifiedUser() && (isSecretary() || (isManager() && existing().actorUid == request.auth.uid));
+      allow create: if isValidId(logId) &&
+        isVerifiedUser() &&
+        isValidAuditLog(incoming()) &&
+        incoming().id == logId &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /menus/{dateStr} {
+      allow get: if isValidId(dateStr) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create, update: if isValidId(dateStr) &&
+        (isManager() || isSecretary()) &&
+        isValidDailyMenu(incoming()) &&
+        incoming().date == dateStr &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(dateStr) && isSecretary();
+    }
+  }
+}
